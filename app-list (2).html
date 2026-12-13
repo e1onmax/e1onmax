@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>elonmax</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100svh;
+      min-height: 100dvh;
+      background: #000000;
+      color: #ffffff;
+      font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: clamp(18px, 2.5vmin, 26px) clamp(18px, 2.5vmin, 26px);
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100svh;
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      align-items: center;
+      justify-items: center;
+      padding:
+        max(24px, 5dvh, env(safe-area-inset-top))
+        max(16px, 4vw, env(safe-area-inset-right))
+        max(24px, 5dvh, env(safe-area-inset-bottom))
+        max(16px, 4vw, env(safe-area-inset-left));
+      gap: clamp(8px, 2dvh, 20px);
+      pointer-events: none;
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(6px, 1.2dvh, 10px);
+      z-index: 2;
+      text-align: center;
+    }
+
+    .title {
+      font-size: clamp(24px, min(6.5vw, 5.5dvh), 48px);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      text-transform: lowercase;
+      color: #ffffff;
+      line-height: 1.1;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
+    }
+
+    .status-dot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(9px, min(2.2vw, 1.5dvh), 11px);
+      letter-spacing: 0.26em;
+      padding-left: 0.26em;
+      color: rgba(255, 255, 255, 0.45);
+      text-transform: uppercase;
+    }
+
+    .status-dot span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d71921;
+      box-shadow: 0 0 8px #d71921;
+      flex-shrink: 0;
+      animation: pulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .stage-wrap {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      touch-action: none;
+    }
+
+    .stage {
+      position: relative;
+      width: min(82vw, 56dvh, 480px);
+      height: min(82vw, 56dvh, 480px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    canvas#globe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(5px, 1dvh, 8px);
+      z-index: 2;
+      text-align: center;
+    }
+
+    .coming-soon {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(11px, min(3vw, 2dvh), 16px);
+      font-weight: 500;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      text-transform: lowercase;
+      color: rgba(255, 255, 255, 0.72);
+      white-space: nowrap;
+    }
+
+    .coming-soon::before,
+    .coming-soon::after {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #d71921;
+      flex-shrink: 0;
+    }
+
+    .wait-sub {
+      font-size: clamp(9px, min(2.1vw, 1.4dvh), 11px);
+      font-weight: 400;
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+      text-transform: lowercase;
+      color: rgba(255, 255, 255, 0.38);
+      white-space: nowrap;
+    }
+
+    /* Иконка Telegram в правом нижнем углу */
+    .tg-btn {
+      position: fixed;
+      right: max(16px, 3vw, env(safe-area-inset-right));
+      bottom: max(16px, 3dvh, env(safe-area-inset-bottom));
+      width: clamp(44px, 7vmin, 54px);
+      height: clamp(44px, 7vmin, 54px);
+      border-radius: 50%;
+      background: rgba(14, 14, 14, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 20;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .tg-btn:hover {
+      border-color: #ffffff;
+      background: rgba(28, 28, 28, 0.95);
+      transform: scale(1.06);
+    }
+
+    .tg-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tg-btn::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d71921;
+    }
+
+    .tg-btn svg {
+      width: 52%;
+      height: 52%;
+      fill: #ffffff;
+    }
+
+    /* Холст фейерверка поверх всей страницы */
+    canvas#fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    @media (max-height: 430px) {
+      .status-dot {
+        display: none;
+      }
+      .stage {
+        width: min(56vw, 58dvh, 250px);
+        height: min(56vw, 58dvh, 250px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <header class="header">
+      <div class="title">elonmax</div>
+      <div class="status-dot"><span></span>os // earth.01</div>
+    </header>
+
+    <div class="stage-wrap" aria-hidden="true">
+      <div class="stage" id="stage">
+        <canvas id="globe"></canvas>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="coming-soon">coming soon</div>
+      <div class="wait-sub">wait here pls</div>
+    </footer>
+  </main>
+
+  <button class="tg-btn" id="tgBtn" type="button" aria-label="Telegram @e1onmaks">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21.94 3.45a1.5 1.5 0 0 0-1.6-.23L2.88 10.37a1.5 1.5 0 0 0 .12 2.84l3.73 1.18 1.44 4.56a1.5 1.5 0 0 0 2.52.6l2.06-2.06 4.1 3.02a1.5 1.5 0 0 0 2.36-.92l2.6-14.2a1.5 1.5 0 0 0-.93-1.84zM9.42 13.78l8.16-5.14-6.48 6.45-.25 2.86-1.43-4.17z"/>
+    </svg>
+  </button>
+
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    // --- 3D ЗЕМЛЯ ---
+    const stage = document.getElementById("stage");
+    const canvas = document.getElementById("globe");
+    const ctx = canvas.getContext("2d");
+
+    let width = 0;
+    let height = 0;
+
+    function resizeGlobe() {
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(resizeGlobe).observe(stage);
+    } else {
+      window.addEventListener("resize", resizeGlobe);
+    }
+    window.addEventListener("orientationchange", () => setTimeout(resizeGlobe, 120));
+    resizeGlobe();
+
+    const continents = [
+      [[-165,65],[-140,70],[-105,72],[-80,68],[-65,52],[-75,35],[-82,25],[-95,20],[-105,22],[-118,34],[-125,49],[-145,60]],
+      [[-52,62],[-42,60],[-22,70],[-25,81],[-55,80],[-58,72]],
+      [[-78,10],[-62,10],[-36,-6],[-40,-22],[-55,-35],[-68,-54],[-74,-48],[-72,-18],[-81,-4]],
+      [[-9,37],[0,43],[5,52],[10,58],[25,70],[45,68],[55,55],[42,44],[28,41],[15,38],[2,37]],
+      [[-17,15],[-5,35],[12,36],[32,31],[43,12],[50,11],[40,-12],[32,-28],[20,-34],[14,-22],[11,-5],[4,5],[-10,6]],
+      [[45,68],[80,74],[125,72],[168,66],[160,55],[140,42],[122,38],[120,23],[106,12],[98,16],[88,22],[78,9],[68,24],[55,26],[45,42]],
+      [[131,32],[142,43],[145,40],[135,31]],
+      [[100,-2],[118,-7],[128,-5],[114,2]],
+      [[114,-22],[130,-13],[144,-15],[152,-28],[147,-38],[132,-33],[116,-34]],
+      [[-180,-74],[-120,-73],[-60,-70],[0,-71],[60,-70],[120,-72],[180,-74],[180,-88],[-180,-88]]
+    ];
+
+    function isLand(lon, lat) {
+      for (let c = 0; c < continents.length; c++) {
+        const poly = continents[c];
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i][0], yi = poly[i][1];
+          const xj = poly[j][0], yj = poly[j][1];
+          const intersect = ((yi > lat) !== (yj > lat)) &&
+            (lon < (xj - xi) * (lat - yi) / (yj - yi + 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        if (inside) return true;
+      }
+      return false;
+    }
+
+    const earthNodes = [];
+    const latStep = 4.2;
+    for (let lat = -84; lat <= 84; lat += latStep) {
+      const cosLat = Math.cos((lat * Math.PI) / 180);
+      const lonStep = Math.max(4.2, 4.2 / Math.max(cosLat, 0.22));
+      for (let lon = -180; lon < 180; lon += lonStep) {
+        const land = isLand(lon, lat);
+        if (!land && (Math.abs(Math.round(lat / latStep)) % 2 !== 0 || Math.abs(Math.round(lon / lonStep)) % 2 !== 0)) {
+          continue;
+        }
+        const phi = (lat * Math.PI) / 180;
+        const theta = (lon * Math.PI) / 180;
+        earthNodes.push({
+          x: Math.cos(phi) * Math.sin(theta),
+          y: -Math.sin(phi),
+          z: Math.cos(phi) * Math.cos(theta),
+          land
+        });
+      }
+    }
+
+    const beaconsCoords = [
+      [37.6, 55.7], [-0.1, 51.5], [-74.0, 40.7],
+      [139.7, 35.7], [82.9, 55.0], [151.2, -33.8]
+    ];
+
+    const beacons = beaconsCoords.map(([lon, lat]) => {
+      const phi = (lat * Math.PI) / 180;
+      const theta = (lon * Math.PI) / 180;
+      return {
+        x: Math.cos(phi) * Math.sin(theta),
+        y: -Math.sin(phi),
+        z: Math.cos(phi) * Math.cos(theta)
+      };
+    });
+
+    const satellites = [
+      { orbit: 1.34, radius: 5.0, speed: 0.72, angle: 0.4,  tiltX: 0.34,  tiltZ: 0.22,  accent: true },
+      { orbit: 1.48, radius: 3.8, speed: 0.50, angle: 2.3,  tiltX: -0.44, tiltZ: -0.20, accent: false },
+      { orbit: 1.24, radius: 3.2, speed: 0.92, angle: 4.1,  tiltX: 0.58,  tiltZ: -0.32, accent: false },
+      { orbit: 1.56, radius: 4.4, speed: 0.42, angle: 5.5,  tiltX: -0.22, tiltZ: 0.46,  accent: false },
+      { orbit: 1.39, radius: 2.8, speed: 1.08, angle: 1.5,  tiltX: 0.14,  tiltZ: 0.54,  accent: true }
+    ];
+
+    function rotateY(p, a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return { x: p.x * c + p.z * s, y: p.y, z: -p.x * s + p.z * c };
+    }
+    function rotateX(p, a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return { x: p.x, y: p.y * c - p.z * s, z: p.y * s + p.z * c };
+    }
+    function rotateZ(p, a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return { x: p.x * c - p.y * s, y: p.x * s + p.y * c, z: p.z };
+    }
+
+    let lastTime = performance.now();
+    let spin = 0.6;
+
+    function drawGlobe(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      spin += dt * 0.42;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2;
+      const minSide = Math.min(width, height);
+      const uiScale = minSide / 380;
+      const R = minSide * 0.29;
+      const fov = minSide * 1.2;
+      const axialTilt = 0.26;
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = Math.max(0.8, 1 * uiScale);
+      ctx.setLineDash([2 * uiScale, 5 * uiScale]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const planetGrad = ctx.createRadialGradient(
+        cx - R * 0.32, cy - R * 0.32, R * 0.08,
+        cx, cy, R
+      );
+      planetGrad.addColorStop(0, "#191919");
+      planetGrad.addColorStop(0.65, "#090909");
+      planetGrad.addColorStop(1, "#000000");
+
+      const satItems = satellites.map((s) => {
+        const a = s.angle + spin * s.speed * 1.4;
+        let p = { x: Math.cos(a) * s.orbit, y: 0, z: Math.sin(a) * s.orbit };
+        p = rotateX(p, s.tiltX);
+        p = rotateZ(p, s.tiltZ);
+        const scale = fov / (fov + p.z * R);
+        return {
+          x: cx + p.x * R * scale,
+          y: cy + p.y * R * scale,
+          z: p.z,
+          size: s.radius * uiScale * (0.78 + ((1 - p.z) * 0.5) * 0.45),
+          accent: s.accent
+        };
+      });
+
+      satItems.sort((a, b) => b.z - a.z);
+
+      for (const s of satItems) {
+        if (s.z > 0) drawSatellite(s, uiScale);
+      }
+
+      ctx.save();
+      ctx.fillStyle = planetGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.26)";
+      ctx.lineWidth = Math.max(0.8, 1.1 * uiScale);
+      ctx.stroke();
+      ctx.restore();
+
+      for (let i = 0; i < earthNodes.length; i++) {
+        const n = earthNodes[i];
+        let p = rotateY(n, spin);
+        p = rotateX(p, axialTilt);
+        if (p.z > 0.08) continue;
+
+        const scale = fov / (fov + p.z * R);
+        const sx = cx + p.x * R * scale;
+        const sy = cy + p.y * R * scale;
+        const light = Math.max(0.15, Math.min(1, (-p.z * 0.85 - p.x * 0.35 - p.y * 0.25 + 0.45)));
+
+        ctx.beginPath();
+        if (n.land) {
+          const dotR = Math.max(0.9, (1.35 + light * 0.85) * uiScale);
+          ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(0.28 + light * 0.72).toFixed(3)})`;
+        } else {
+          ctx.arc(sx, sy, Math.max(0.5, 0.75 * uiScale), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(0.05 + light * 0.1).toFixed(3)})`;
+        }
+        ctx.fill();
+      }
+
+      for (let i = 0; i < beacons.length; i++) {
+        let p = rotateY(beacons[i], spin);
+        p = rotateX(p, axialTilt);
+        if (p.z > -0.05) continue;
+
+        const scale = fov / (fov + p.z * R);
+        const sx = cx + p.x * R * scale;
+        const sy = cy + p.y * R * scale;
+
+        ctx.save();
+        ctx.fillStyle = "#d71921";
+        ctx.shadowColor = "#d71921";
+        ctx.shadowBlur = 8 * uiScale;
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(1.5, 2.3 * uiScale), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(215, 25, 33, 0.45)";
+        ctx.lineWidth = Math.max(0.8, 1 * uiScale);
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(3.2, 5.2 * uiScale), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const s of satItems) {
+        if (s.z <= 0) drawSatellite(s, uiScale);
+      }
+
+      requestAnimationFrame(drawGlobe);
+    }
+
+    function drawSatellite(s, uiScale) {
+      ctx.save();
+      const depthAlpha = Math.max(0.35, Math.min(1, (1 - s.z) * 0.65));
+      ctx.globalAlpha = depthAlpha;
+      if (s.accent) {
+        ctx.fillStyle = "#d71921";
+        ctx.shadowColor = "#d71921";
+        ctx.shadowBlur = 10 * uiScale;
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(255, 255, 255, 0.6)";
+        ctx.shadowBlur = 6 * uiScale;
+      }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, Math.max(1.5, s.size), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    requestAnimationFrame(drawGlobe);
+
+    // --- ФЕЙЕРВЕРК И ПЕРЕХОД В ТГ ---
+    const fwCanvas = document.getElementById("fireworks");
+    const fwCtx = fwCanvas.getContext("2d");
+    const tgBtn = document.getElementById("tgBtn");
+
+    let fwW = 0;
+    let fwH = 0;
+    const particles = [];
+    let isNavigating = false;
+
+    function resizeFw() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      fwW = window.innerWidth;
+      fwH = window.innerHeight;
+      fwCanvas.width = Math.round(fwW * dpr);
+      fwCanvas.height = Math.round(fwH * dpr);
+      fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeFw);
+    resizeFw();
+
+    const palette = ["#ffffff", "#d71921", "#4da3ff", "#9b6dff", "#ffd166"];
+
+    function spawnBurst(x, y, count = 48) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = 2.2 + Math.random() * 5.6;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          radius: 1.8 + Math.random() * 2.4,
+          color: palette[i % palette.length],
+          alpha: 1,
+          decay: 0.016 + Math.random() * 0.014,
+          gravity: 0.11
+        });
+      }
+    }
+
+    function updateFireworks() {
+      fwCtx.clearRect(0, 0, fwW, fwH);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = Math.max(0, p.alpha);
+        fwCtx.fillStyle = p.color;
+        fwCtx.shadowColor = p.color;
+        fwCtx.shadowBlur = 8;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        fwCtx.fill();
+        fwCtx.restore();
+      }
+
+      requestAnimationFrame(updateFireworks);
+    }
+    requestAnimationFrame(updateFireworks);
+
+    tgBtn.addEventListener("click", () => {
+      if (isNavigating) return;
+      isNavigating = true;
+
+      const rect = tgBtn.getBoundingClientRect();
+      const bx = rect.left + rect.width / 2;
+      const by = rect.top + rect.height / 2;
+
+      // Серия залпов: от кнопки и пару залпов выше по экрану
+      spawnBurst(bx, by, 54);
+      setTimeout(() => spawnBurst(fwW * 0.55, fwH * 0.36, 46), 160);
+      setTimeout(() => spawnBurst(fwW * 0.32, fwH * 0.28, 42), 340);
+
+      setTimeout(() => {
+        window.location.href = "https://t.me/e1onmaks";
+      }, 1050);
+    });
+  </script>
+</body>
+</html>
